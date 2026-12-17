@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Markdown 思维导图 - WebUtils</title>
+
+    <!-- SEO Meta Tags -->
+    <meta
+      name="description"
+      content="Markdown 思维导图生成器，输入 Markdown 标题与列表即可实时生成可折叠的交互式思维导图，支持导出 SVG 与 PNG，浏览器本地运行"
+    />
+    <meta name="keywords" content="markmap markdown 思维导图 脑图 mindmap 大纲" />
+    <meta name="author" content="WebUtils" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://tools.realtime-ai.chat/tools/dev/markmap" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Markdown 思维导图 - WebUtils" />
+    <meta
+      property="og:description"
+      content="Markdown 思维导图生成器，输入 Markdown 标题与列表即可实时生成可折叠的交互式思维导图，支持导出 SVG 与 PNG，浏览器本地运行"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://tools.realtime-ai.chat/tools/dev/markmap" />
+    <meta property="og:site_name" content="WebUtils" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:image" content="https://tools.realtime-ai.chat/social-preview.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:type" content="image/png" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Markdown 思维导图 - WebUtils" />
+    <meta
+      name="twitter:description"
+      content="Markdown 思维导图生成器，输入 Markdown 标题与列表即可实时生成可折叠的交互式思维导图，支持导出 SVG 与 PNG，浏览器本地运行"
+    />
+    <meta name="twitter:image" content="https://tools.realtime-ai.chat/social-preview.png" />
+
+    <!-- Favicon & PWA -->
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png" />
+    <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+    <meta name="theme-color" content="#0a0a0f" />
+    <link rel="manifest" href="../../manifest.json" />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "首页",
+            "item": "https://tools.realtime-ai.chat/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "开发工具",
+            "item": "https://tools.realtime-ai.chat/tools/dev/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Markdown 思维导图",
+            "item": "https://tools.realtime-ai.chat/tools/dev/markmap"
+          }
+        ]
+      }
+    </script>
+
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="../../assets/css/tool-base.css" />
+    <style>
+      body {
+        min-height: 100vh;
+        background:
+          radial-gradient(ellipse 70% 50% at 50% -10%, var(--glow-cyan), transparent),
+          var(--bg-deep);
+      }
+
+      .mm-wrap {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 40px 20px 120px;
+      }
+
+      .mm-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--space-4);
+        margin-bottom: var(--space-6);
+        flex-wrap: wrap;
+      }
+
+      .mm-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 5px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent-cyan);
+        background: var(--glow-cyan);
+        border: 1px solid var(--tb-glass-border);
+        border-radius: var(--radius-full);
+      }
+
+      .mm-head h1 {
+        margin: var(--space-3) 0 var(--space-2);
+        font-size: clamp(24px, 4vw, 34px);
+        font-weight: 700;
+      }
+
+      .mm-head p {
+        margin: 0;
+        color: var(--tb-muted);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .mm-actions {
+        display: flex;
+        gap: var(--space-2);
+        flex-wrap: wrap;
+      }
+
+      .mm-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--tb-text);
+        background: var(--tb-glass-bg);
+        border: 1px solid var(--tb-glass-border);
+        border-radius: var(--radius-md);
+        cursor: pointer;
+      }
+
+      .mm-btn:hover {
+        border-color: var(--accent-cyan);
+        color: var(--accent-cyan);
+      }
+
+      .mm-btn:focus-visible {
+        outline: 2px solid var(--accent-cyan);
+        outline-offset: 2px;
+      }
+
+      .mm-grid {
+        display: grid;
+        grid-template-columns: minmax(280px, 0.85fr) minmax(360px, 1.15fr);
+        gap: var(--space-4);
+        min-height: 560px;
+      }
+
+      .mm-panel {
+        display: flex;
+        flex-direction: column;
+        min-height: 560px;
+        background: var(--tb-glass-bg);
+        border: 1px solid var(--tb-glass-border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+
+      .mm-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--tb-muted);
+        border-bottom: 1px solid var(--tb-glass-border);
+      }
+
+      .mm-editor {
+        flex: 1;
+        width: 100%;
+        min-height: 500px;
+        padding: 16px;
+        resize: vertical;
+        color: var(--tb-text);
+        background: transparent;
+        border: 0;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        line-height: 1.7;
+        tab-size: 2;
+      }
+
+      .mm-editor:focus {
+        outline: none;
+      }
+
+      .mm-canvas-wrap {
+        position: relative;
+        flex: 1;
+        min-height: 500px;
+        overflow: hidden;
+      }
+
+      .markmap {
+        width: 100%;
+        height: 100%;
+        min-height: 500px;
+      }
+
+      .markmap svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      .mm-status {
+        font-size: 12px;
+        color: var(--tb-muted);
+        padding: 8px 14px;
+        border-top: 1px solid var(--tb-glass-border);
+      }
+
+      .mm-foot {
+        margin-top: var(--space-5);
+        color: var(--tb-muted);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      @media (max-width: 900px) {
+        .mm-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .mm-panel {
+          min-height: 420px;
+        }
+
+        .mm-editor,
+        .mm-canvas-wrap,
+        .markmap {
+          min-height: 360px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .mm-btn {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="tool-main">
+      <main class="mm-wrap" id="main-content">
+        <header class="mm-head">
+          <div>
+            <span class="mm-badge">思维导图</span>
+            <h1>Markdown 思维导图</h1>
+            <p>用标题和列表书写大纲，右侧实时生成可折叠、可缩放的思维导图</p>
+          </div>
+          <div class="mm-actions">
+            <button class="mm-btn" type="button" id="btnExpand">展开全部</button>
+            <button class="mm-btn" type="button" id="btnCollapse">折叠全部</button>
+            <button class="mm-btn" type="button" id="btnFit">适应画布</button>
+            <button class="mm-btn" type="button" id="btnSvg">导出 SVG</button>
+            <button class="mm-btn" type="button" id="btnPng">导出 PNG</button>
+          </div>
+        </header>
+
+        <div class="mm-grid">
+          <section class="mm-panel" aria-label="Markdown 输入">
+            <div class="mm-panel-head">
+              <span>Markdown 大纲</span>
+              <button class="mm-btn" type="button" id="btnSample">载入示例</button>
+            </div>
+            <label class="sr-only" for="editor">输入 Markdown 内容</label>
+            <textarea
+              class="mm-editor"
+              id="editor"
+              spellcheck="false"
+              autocomplete="off"
+              aria-describedby="mmStatus"
+            ></textarea>
+            <div class="mm-status" id="mmStatus" role="status" aria-live="polite">
+              本地实时渲染，内容不会上传
+            </div>
+          </section>
+
+          <section class="mm-panel" aria-label="思维导图预览">
+            <div class="mm-panel-head"><span>思维导图预览</span></div>
+            <div class="mm-canvas-wrap" id="canvasWrap">
+              <div class="markmap" id="markmap"><svg></svg></div>
+            </div>
+          </section>
+        </div>
+
+        <p class="mm-foot">
+          用法：一行
+          <strong>#</strong>
+          作为中心主题，
+          <strong>##</strong>
+          与
+          <strong>-</strong>
+          列表逐级展开分支；点击节点可折叠，滚轮缩放、拖拽平移。解析与渲染均在你的浏览器本地完成，Markdown
+          内容不会上传。导出图片时会内联样式，方便离线使用。
+        </p>
+      </main>
+    </div>
+
+    <script>
+      window.markmap = { autoLoader: { manual: true } };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/markmap-autoloader@0.18.13/dist/index.js"></script>
+    <script>
+      (function () {
+        const editor = document.getElementById("editor");
+        const status = document.getElementById("mmStatus");
+        const container = document.getElementById("markmap");
+        const sample = [
+          "# 项目计划",
+          "",
+          "## 目标",
+          "- 提升性能",
+          "- 改善体验",
+          "## 阶段",
+          "- 调研",
+          "  - 竞品分析",
+          "  - 技术选型",
+          "- 开发",
+          "- 上线",
+          "## 风险",
+          "- 时间",
+          "- 资源"
+        ].join("\n");
+
+        let mm = null;
+        let currentRoot = null;
+        let timer = null;
+
+        function render() {
+          const md = editor.value.trim();
+          if (!md) {
+            container.innerHTML = "<svg></svg>";
+            mm = null;
+            currentRoot = null;
+            status.textContent = "输入 Markdown 开始生成";
+            return;
+          }
+          const { Transformer, Markmap } = window.markmap;
+          if (!Transformer || !Markmap) {
+            status.textContent = "正在加载渲染引擎…";
+            window.markmap.autoLoader.ready.then(render);
+            return;
+          }
+          try {
+            const transformer = new Transformer();
+            const { root } = transformer.transform(md);
+            currentRoot = root;
+            if (mm) {
+              mm.setData(root).then(function () {
+                mm.fit();
+              });
+            } else {
+              container.innerHTML = "<svg></svg>";
+              mm = Markmap.create(container.firstChild, { autoFit: true }, root);
+            }
+            status.textContent = "本地实时渲染，内容不会上传";
+          } catch (err) {
+            status.textContent =
+              "解析失败：" + (err && err.message ? err.message : "请检查 Markdown 语法");
+          }
+        }
+
+        function scheduleRender() {
+          if (timer) window.clearTimeout(timer);
+          timer = window.setTimeout(render, 180);
+        }
+
+        function walkNodes(fn) {
+          if (!currentRoot) return;
+          const stack = [currentRoot];
+          while (stack.length) {
+            const node = stack.pop();
+            fn(node);
+            if (node.children) stack.push(...node.children);
+          }
+        }
+
+        function applyFold(fold) {
+          walkNodes(function (node) {
+            node.payload = node.payload || {};
+            node.payload.fold = fold && node.children && node.children.length ? fold : 0;
+          });
+          if (mm && currentRoot) {
+            mm.setData(currentRoot).then(function () {
+              mm.fit();
+            });
+          }
+        }
+
+        document.getElementById("btnExpand").addEventListener("click", function () {
+          applyFold(0);
+        });
+
+        document.getElementById("btnCollapse").addEventListener("click", function () {
+          applyFold(1);
+        });
+
+        document.getElementById("btnFit").addEventListener("click", function () {
+          if (mm) mm.fit();
+        });
+
+        document.getElementById("btnSample").addEventListener("click", function () {
+          editor.value = sample;
+          render();
+        });
+
+        document.getElementById("btnSvg").addEventListener("click", function () {
+          const svg = container.querySelector("svg");
+          if (!svg) return;
+          const clone = svg.cloneNode(true);
+          clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+          const source =
+            '<?xml version="1.0" encoding="UTF-8"?>\n' +
+            new XMLSerializer().serializeToString(clone);
+          const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "markmap.svg";
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+
+        function sanitizeSvgForRaster(clone) {
+          const foList = Array.from(clone.querySelectorAll("foreignObject"));
+          foList.forEach(function (fo) {
+            const text = (fo.textContent || "").trim();
+            const box = fo.getBBox ? fo.getBBox() : null;
+            const replacement = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            replacement.setAttribute("x", "0");
+            replacement.setAttribute("y", "0");
+            replacement.setAttribute("fill", "#e6e6e6");
+            replacement.setAttribute("font-size", "14");
+            replacement.setAttribute("font-family", "sans-serif");
+            if (box) {
+              replacement.setAttribute(
+                "transform",
+                "translate(" + box.x + "," + (box.y + 14) + ")"
+              );
+            }
+            replacement.textContent = text;
+            fo.replaceWith(replacement);
+          });
+          const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
+          style.textContent = "text{font-family:sans-serif}*{filter:none !important}";
+          clone.insertBefore(style, clone.firstChild);
+          return clone;
+        }
+
+        document.getElementById("btnPng").addEventListener("click", function () {
+          const svg = container.querySelector("svg");
+          if (!svg) return;
+          const clone = svg.cloneNode(true);
+          clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+          const rect = svg.getBoundingClientRect();
+          const width = Math.max(Math.round(rect.width), 800);
+          const height = Math.max(Math.round(rect.height), 500);
+          clone.setAttribute("width", String(width));
+          clone.setAttribute("height", String(height));
+          sanitizeSvgForRaster(clone);
+          const source = new XMLSerializer().serializeToString(clone);
+          const img = new Image();
+          const url = URL.createObjectURL(
+            new Blob([source], { type: "image/svg+xml;charset=utf-8" })
+          );
+          img.onload = function () {
+            const canvas = document.createElement("canvas");
+            const scale = 2;
+            canvas.width = width * scale;
+            canvas.height = height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#0a0a0f";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(url);
+            canvas.toBlob(function (png) {
+              if (!png) {
+                status.textContent = "PNG 导出失败，请尝试导出 SVG";
+                return;
+              }
+              const a = document.createElement("a");
+              a.href = URL.createObjectURL(png);
+              a.download = "markmap.png";
+              a.click();
+            }, "image/png");
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(url);
+            status.textContent = "PNG 导出失败，请尝试导出 SVG";
+          };
+          img.src = url;
+        });
+
+        editor.value = sample;
+        window.markmap.autoLoader.ready.then(render);
+        editor.addEventListener("input", scheduleRender);
+      })();
+    </script>
+
+    <!-- 全局 UI 注入 -->
+    <script src="../../assets/js/tool-chrome.js"></script>
+  </body>
+</html>

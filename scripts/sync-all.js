@@ -678,7 +678,7 @@ function updateReadme(toolCount, categoryCount) {
 
     // 更新正文中所有 "X+ 个 [修饰词] 工具(集)?" 表述（如 "查看全部 1001+ 个工具"）
     readme = readme.replace(
-      /\d+\+?\s*个(纯前端实用|纯前端开发者|纯前端|实用|开发者)?\s*工具(集)?/g,
+      /\d+\+?\s*个(浏览器端实用|纯前端实用|纯前端开发者|纯前端|浏览器端|实用|开发者)?\s*工具(集)?/g,
       (_m, modifier, suffix) => `${toolCount}+ 个${modifier || ''}工具${suffix || ''}`
     );
 
@@ -809,7 +809,7 @@ function updateManifest(toolCount) {
 
     // 更新描述中的工具数量 (覆盖所有 "X+ 个 [修饰词] 工具(集)?" 表述)
     manifest = manifest.replace(
-      /\d+\+?\s*个(纯前端实用|纯前端开发者|纯前端|实用|开发者)?\s*工具(集)?/g,
+      /\d+\+?\s*个(浏览器端实用|纯前端实用|纯前端开发者|纯前端|浏览器端|实用|开发者)?\s*工具(集)?/g,
       (_m, modifier, suffix) => `${toolCount}+ 个${modifier || ''}工具${suffix || ''}`
     );
 

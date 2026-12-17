@@ -10003,6 +10003,15 @@
       "icon": "✨",
       "description": "根据 CREATE 框架结构化生成高质量 AI Prompt，提升大模型输出准确率",
       "popularity": 100
+    },
+    "1089": {
+      "path": "tools/dev/markmap.html",
+      "name": "Markdown 思维导图",
+      "category": "dev",
+      "keywords": "markmap markdown 思维导图 脑图 mindmap 大纲 可视化",
+      "icon": "🌳",
+      "description": "输入 Markdown 标题与列表，实时生成可折叠的交互式思维导图，支持导出 SVG 与 PNG",
+      "popularity": 100
     }
   }
 }
